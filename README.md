@@ -3,6 +3,10 @@ Dockerized phpMyAdmin
 This is a codebase for building your own phpMyAdmin docker image, so you can easily install the 
 latest patched versions of PHP etc. This also supports the use of SSL/TLS.
 
+The image is based on Debian 13, whose OpenSSL 3.5 supports post-quantum key exchange. When SSL/TLS is 
+enabled, browsers that support it will use the hybrid `X25519MLKEM768` group automatically, whilst 
+older ones carry on using X25519.
+
 ### Supported Environment Variables
 I have tried to support as many of the environment variables as they are found in [the official 
 phpmyadmin/phpmyadmin Docker image](https://hub.docker.com/_/phpmyadmin), so that using this will 

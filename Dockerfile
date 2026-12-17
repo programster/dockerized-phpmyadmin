@@ -1,9 +1,10 @@
-FROM debian:12
+# Debian 13 comes with OpenSSL 3.5, which is what gives Apache post-quantum key exchange (X25519MLKEM768) by default.
+FROM debian:13
 
 
 # Set the timezone, to fix possible timezone issue
 ENV TZ=Europe/London
-ENV DEBIAN_FRONTEND=noninteract
+ENV DEBIAN_FRONTEND=noninteractive
 
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
@@ -17,7 +18,7 @@ EXPOSE 80
 # Add the repository for later versions of PHP.
 RUN curl -fsSL https://packages.sury.org/php/apt.gpg \
   | gpg --dearmor -o /usr/share/keyrings/sury-php.gpg \
-  && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/sury-php.gpg] https://packages.sury.org/php/ bookworm main" \
+  && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/sury-php.gpg] https://packages.sury.org/php/ trixie main" \
   > /etc/apt/sources.list.d/php.list
 
 
@@ -51,6 +52,9 @@ ENV APACHE_PID_FILE=/var/run/apache2/apache2.pid
 RUN sed -i 's;display_errors = .*;display_errors = Off;' /etc/php/8.4/apache2/php.ini
 
 
+
+# Add our opcache settings. The zz- prefix makes sure they're loaded last.
+COPY --chown=root:root docker/opcache.ini /etc/php/8.4/apache2/conf.d/zz-opcache.ini
 
 # install composer directly rather tahn from packages
 RUN apt update \
